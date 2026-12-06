@@ -1,4 +1,4 @@
-import os, sys
+import os
 from datetime import date 
 
 class Employee:

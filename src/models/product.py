@@ -27,7 +27,6 @@ class Product:
     )'''
 
 def main():
-    datos= {"description":"Coca", "price":20, "productID": 1, "stock": 0 }
     a1 = 0
     print(a1)
     print(type(a1)) # Product

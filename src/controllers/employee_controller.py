@@ -1,6 +1,5 @@
 import os
 import sys
-from dataclasses import replace
 
 #'''
 from pathlib import Path
@@ -48,8 +47,8 @@ class EmployeeController(BaseController):
         employee = self._find_employee()
         if employee:
             opcion = input("¿Deseas Eliminarlo? (s/n): ").strip().lower()
-            if opcion == "s" or opcion == "si": 
-                conteo = self.repository.delete(employee.employeeID)        
+            if opcion == "s" or opcion == "si":
+                self.repository.delete(employee.employeeID)
                 self.view.show_message(f"Empleado ID: {employee.employeeID} dado de baja")
 
     def update(self) -> None: #3
@@ -58,24 +57,10 @@ class EmployeeController(BaseController):
             self.view.show(employee)
             updated_employee = self.view.update(employee)
             print("-->", updated_employee)
-            conteo = self.repository.update(updated_employee)
+            self.repository.update(updated_employee)
             self.view.show_message(f"Empleado ID: {updated_employee.employeeID} Modificado")
         else:
             return
-
-    def actualizar(self) -> None: #3
-        # cadena.replace(viejo, nuevo)        
-        employee = self._find_employee()
-        if employee is None:
-            return
-        self.view.show(employee)
-        try:
-            updated = replace(employee, **self.view.actualizar(employee))   # @dataclass (Models) 
-        except ValueError as error:
-            self.view.show_error(error)            
-        conteo = self.repository.update(updated)
-        self.view.show_message(f"Empleado ID: {id} Modificado")
-
 
     def show(self) -> None: #4
         employee = self._find_employee()

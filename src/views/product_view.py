@@ -1,6 +1,5 @@
 import os, sys
 from pathlib import Path
-from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 # Add the project root so this file can also be run directly.
@@ -131,7 +130,6 @@ def main():
     #EmployeeView.show(employee1)
     view.showProduct(product1)
 
-    lista = [product1]
     #EmployeeView.list_all(lista)
     #view.list_all(lista)
 

@@ -14,7 +14,11 @@ from src.menu_order_detail import menuOrderDetail
 def menu_principal() -> None:
     view = MainView()
     while True:
-        option = view.ask_option()
+        try:
+            option = view.ask_option()
+        except EOFError:
+            print("\nEntrada cancelada. Saliendo del sistema...")
+            break
         try:
             if option == "1":
                 menuProduct()
@@ -37,6 +41,8 @@ def menu_principal() -> None:
                 break
             else:
                 view.show_error("Opción no válida")
+        except EOFError:
+            print("\nEntrada cancelada.")
         except mysql.connector.IntegrityError:
             view.show_error("No se puede: el registro está relacionado con otros.")
         except mysql.connector.Error as error:

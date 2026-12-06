@@ -49,7 +49,7 @@ class ProductController(BaseController):
         if product:
             opcion = input("¿Deseas Eliminarlo? (s/n): ").strip().lower()
             if opcion == "s" or opcion == "si": 
-                conteo = self.repository.delete(product.product_id)        
+                self.repository.delete(product.product_id)
                 self.view.show_message(f"Producto ID: {product.product_id} eliminado")
 
     def update(self) -> None: #3
@@ -58,7 +58,7 @@ class ProductController(BaseController):
             self.view.show(product)
             updated_product = self.view.actualizar(product)
             print("-->", updated_product)
-            conteo = self.repository.actualizar(updated_product)
+            self.repository.actualizar(updated_product)
             self.view.show_message(f"Producto ID: {updated_product.product_id} Modificado")
         else:
             return
@@ -73,8 +73,8 @@ class ProductController(BaseController):
             updated = replace(product, **self.view.actualizar(product))   # @dataclass (Models) 
         except ValueError as error:
             self.view.show_error(error)
-            return            
-        conteo = self.repository.actualizar(updated)
+            return
+        self.repository.actualizar(updated)
         self.view.show_message(f"Producto ID: {updated.product_id} Modificado")
 
 

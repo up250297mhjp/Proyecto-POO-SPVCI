@@ -1,7 +1,5 @@
 import os
 import sys
-from dataclasses import replace
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -11,6 +9,7 @@ from src.repositories.database import Database
 from src.models.order import Order
 from src.repositories.order_repository import OrderRepository
 from src.repositories.order_detail_repository import OrderDetailRepository
+from src.repositories.employee_repository import EmployeeRepository
 from src.views.order_view import OrderView
 from src.controllers.base_controller import BaseController
 
@@ -20,6 +19,7 @@ class OrderController(BaseController):
         self.repository = repository
         self.view = view
         self.details = OrderDetailRepository(repository.db)
+        self.employees = EmployeeRepository(repository.db)
         self.actions = {
             "1": self.insert,
             "2": self.delete,
@@ -35,6 +35,9 @@ class OrderController(BaseController):
                 order = Order(**order)
         except ValueError as error:
             self.view.show_error(str(error))
+            return
+        if self.employees.show(order.employeeID) is None:
+            self.view.show_error("No existe el empleado indicado.")
             return
         new_id = self.repository.insert(order)
         self.view.show_message(f"\nOrden con ID {new_id}: registrada correctamente")
@@ -57,8 +60,7 @@ class OrderController(BaseController):
             )
         else:
             self.view.show_message("La orden no tiene detalles. Se borrará solo el encabezado.")
-        opcion = input("¿Deseas Eliminarlo? (s/n): ").strip().lower()
-        if opcion == "s" or opcion == "si":
+        if self.view.confirmar_baja():
             conteo = self.repository.delete(order.orderID)
             if conteo == 0:
                 self.view.show_error("No se eliminó la orden")
@@ -76,9 +78,14 @@ class OrderController(BaseController):
             return
         self.view.show(order)
         try:
-            updated = replace(order, **self.view.actualizar(order))
+            updated = self.view.actualizar(order)
+            if not isinstance(updated, Order):
+                updated = Order(**updated)
         except ValueError as error:
             self.view.show_error(str(error))
+            return
+        if self.employees.show(updated.employeeID) is None:
+            self.view.show_error("No existe el empleado indicado.")
             return
         self.repository.update(updated)
         self.view.show_message(f"Orden ID: {updated.orderID} modificada")
@@ -105,20 +112,16 @@ class OrderController(BaseController):
         self.view.show_detail_total(order, lineas, venta)
 
     def greater_than(self) -> None:
-        texto = input("Mostrar órdenes con venta mayor a: ").strip().replace(",", ".")
-        if texto.startswith("-"):
-            self.view.show_error("El monto no puede ser negativo.")
-            return
         try:
-            monto = Decimal(texto)
-        except InvalidOperation:
-            self.view.show_error("El monto no es válido. Ejemplo: 300 o 300.50")
+            monto = self.view.pedir_monto()
+        except ValueError as error:
+            self.view.show_error(str(error))
             return
         filas = self.repository.list_greater_than(monto)
         self.view.list_with_sale(filas, "No hay órdenes con venta mayor a ese monto.")
 
     def _find_order(self) -> Order | None:
-        id = input("\nIngrese el ID: ")
+        id = self.view.pedir_id()
         try:
             int(id)
         except ValueError:

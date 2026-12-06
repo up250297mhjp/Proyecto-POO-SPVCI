@@ -17,7 +17,11 @@ def menuOrderDetail() -> None:
     controller = OrderDetailController(OrderDetailRepository(db), view)
 
     while True:
-        option = view.menu()
+        try:
+            option = view.menu()
+        except EOFError:
+            print("\nEntrada cancelada. Saliendo del menú...")
+            break
         try:
             if option == "1":
                 controller.insert()
@@ -34,6 +38,8 @@ def menuOrderDetail() -> None:
                 break
             else:
                 print("Opción no válida. Intente nuevamente.")
+        except EOFError:
+            print("\nEntrada cancelada.")
         except mysql.connector.IntegrityError:
             view.show_error("No se puede: el registro está relacionado con otros.")
         except mysql.connector.Error as error:

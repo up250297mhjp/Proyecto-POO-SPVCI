@@ -1,6 +1,7 @@
 import os, sys
 from pathlib import Path
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -23,6 +24,40 @@ class OrderView(BaseView):
         )
         return input("Seleccione una opción: ").strip()
 
+    def pedir_id(self) -> str:
+        return input("\nIngrese el ID: ")
+
+    def confirmar_baja(self) -> bool:
+        opcion = input("¿Deseas Eliminarlo? (s/n): ").strip().lower()
+        return opcion == "s" or opcion == "si"
+
+    def pedir_monto(self) -> Decimal:
+        texto = input("Mostrar órdenes con venta mayor a: ").strip().replace(",", ".")
+        if texto.startswith("-"):
+            raise ValueError("El monto no puede ser negativo.")
+        try:
+            monto = Decimal(texto)
+        except InvalidOperation:
+            raise ValueError("El monto no es válido. Ejemplo: 300 o 300.50")
+        # DECIMAL(12,2) es el tope de la venta. 1e400 cabe en Decimal, no en esa columna.
+        if (not monto.is_finite()) or monto > Decimal("9999999999.99"):
+            raise ValueError("El monto debe ser un número finito. Ejemplo: 300 o 300.50")
+        return monto
+
+    def _leer_fecha(self, texto: str) -> date:
+        partes = texto.split("-")
+        if len(partes) != 3 or len(partes[0]) != 4 or len(partes[1]) != 2 or len(partes[2]) != 2:
+            raise ValueError("La fecha debe tener el formato YYYY-MM-DD")
+        if not (partes[0].isdigit() and partes[1].isdigit() and partes[2].isdigit()):
+            raise ValueError("La fecha debe tener el formato YYYY-MM-DD")
+        anio = int(partes[0])
+        if anio < 2000 or anio > 2100:
+            raise ValueError("El año debe estar entre 2000 y 2100")
+        try:
+            return datetime.strptime(texto, "%Y-%m-%d").date()
+        except ValueError as error:
+            raise ValueError("La fecha debe tener el formato YYYY-MM-DD") from error
+
     #1
     def insert(self) -> Order:
         print("\n==============Alta de orden==============")
@@ -36,14 +71,11 @@ class OrderView(BaseView):
         if texto == "":
             order_date = date.today()
         else:
-            try:
-                order_date = datetime.strptime(texto, "%Y-%m-%d").date()
-            except ValueError:
-                raise ValueError("La fecha debe tener el formato YYYY-MM-DD")
+            order_date = self._leer_fecha(texto)
         return Order(employee_id, order_date)
 
     #3
-    def actualizar(self, current: Order) -> dict:
+    def actualizar(self, current: Order) -> Order:
         print("Actualizar orden: ", current.orderID)
         print(f"Empleado actual: {current.employeeID} {current.employee_name}")
         new_emp = input("Nuevo ID de empleado (Enter no cambia): ").strip()
@@ -62,11 +94,8 @@ class OrderView(BaseView):
         if new_fecha == "":
             order_date = current.order_date
         else:
-            try:
-                order_date = datetime.strptime(new_fecha, "%Y-%m-%d").date()
-            except ValueError:
-                raise ValueError("La fecha debe tener el formato YYYY-MM-DD")
-        return {"employeeID": employee_id, "order_date": order_date}
+            order_date = self._leer_fecha(new_fecha)
+        return Order(employee_id, order_date, current.orderID, current.employee_name)
 
     #4
     def show(self, order: Order) -> None:

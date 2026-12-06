@@ -135,11 +135,9 @@ def main():
     
    
     employee1 = Employee(9, "Lopez", "Jennifer", "2000-01-02", "2010-11-12")
-    employee2 = Employee(10, "Pitt", "Brad", "2010-01-02", "2025-09-10")
     #EmployeeView.show(employee1)
     view.showEmployee(employee1)
 
-    lista = [employee1, employee2]
     #EmployeeView.list_all(lista)
     #view.list_all(lista)
 

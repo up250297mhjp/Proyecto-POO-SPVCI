@@ -22,6 +22,27 @@ class OrderDetailView(BaseView):
         )
         return input("Seleccione una opción: ").strip()
 
+    def confirmar_baja(self) -> bool:
+        opcion = input("¿Deseas Eliminarlo? (s/n): ").strip().lower()
+        return opcion == "s" or opcion == "si"
+
+    def pedir_ids_detalle(self) -> tuple[int, int]:
+        try:
+            order_id = int(input("\nID de la orden: ").strip())
+            product_id = int(input("ID del producto: ").strip())
+        except ValueError:
+            raise ValueError("La orden y el producto deben ser números enteros")
+        return order_id, product_id
+
+    def _leer_cantidad(self, prompt: str) -> int:
+        try:
+            quantity = int(input(prompt).strip())
+        except ValueError:
+            raise ValueError("La cantidad debe ser un número entero")
+        if quantity < 1 or quantity > 32767:
+            raise ValueError("La cantidad debe estar entre 1 y 32767")
+        return quantity
+
     def _pedir_ids(self) -> tuple[int, int]:
         try:
             order_id = int(input("ID de la orden: ").strip())
@@ -36,23 +57,12 @@ class OrderDetailView(BaseView):
     def insert(self) -> dict:
         print("\n==============Alta de detalle==============")
         order_id, product_id = self._pedir_ids()
-        try:
-            quantity = int(input("Cantidad: ").strip())
-        except ValueError:
-            raise ValueError("La cantidad debe ser un número entero")
-        if quantity < 1:
-            raise ValueError("La cantidad debe ser mayor a cero. No se aceptan negativos.")
+        quantity = self._leer_cantidad("Cantidad: ")
         return {"orderID": order_id, "productID": product_id, "quantity": quantity}
 
     #3
     def pedir_cantidad(self) -> int:
-        try:
-            quantity = int(input("Nueva cantidad: ").strip())
-        except ValueError:
-            raise ValueError("La cantidad debe ser un número entero")
-        if quantity < 1:
-            raise ValueError("La cantidad debe ser mayor a cero. No se aceptan negativos.")
-        return quantity
+        return self._leer_cantidad("Nueva cantidad: ")
 
     #4
     def show(self, detail: OrderDetail) -> None:

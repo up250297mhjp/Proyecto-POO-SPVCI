@@ -58,8 +58,7 @@ class OrderDetailController(BaseController):
         if not detail:
             return
         self.view.show(detail)
-        opcion = input("¿Deseas Eliminarlo? (s/n): ").strip().lower()
-        if opcion == "s" or opcion == "si":
+        if self.view.confirmar_baja():
             conteo = self.repository.delete(detail.orderID, detail.productID)
             if conteo == 0:
                 self.view.show_error("No se eliminó el detalle")
@@ -91,10 +90,9 @@ class OrderDetailController(BaseController):
 
     def _find_detail(self) -> OrderDetail | None:
         try:
-            order_id = int(input("\nID de la orden: ").strip())
-            product_id = int(input("ID del producto: ").strip())
-        except ValueError:
-            self.view.show_error("La orden y el producto deben ser números enteros")
+            order_id, product_id = self.view.pedir_ids_detalle()
+        except ValueError as error:
+            self.view.show_error(str(error))
             return None
         detail = self.repository.show(order_id, product_id)
         if detail is None:
