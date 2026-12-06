@@ -19,7 +19,7 @@ def menuOrderDetail() -> None:
     while True:
         try:
             option = view.menu()
-        except EOFError:
+        except (EOFError, KeyboardInterrupt):
             print("\nEntrada cancelada. Saliendo del menú...")
             break
         try:
@@ -38,7 +38,7 @@ def menuOrderDetail() -> None:
                 break
             else:
                 print("Opción no válida. Intente nuevamente.")
-        except EOFError:
+        except (EOFError, KeyboardInterrupt):
             print("\nEntrada cancelada.")
         except mysql.connector.IntegrityError:
             view.show_error("No se puede: el registro está relacionado con otros.")

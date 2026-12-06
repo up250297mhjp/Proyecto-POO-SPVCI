@@ -1,6 +1,6 @@
 import os, sys
 from pathlib import Path
-from datetime import datetime
+from datetime import date, datetime
 
 # Add the project root so this file can also be run directly.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -38,6 +38,18 @@ class EmployeeView(BaseView):
         empleado = Employee(0, last_name, first_name, birth_date, hire_date)
         return empleado
         #return {"employeeID": 0, "last_name":last_name, "first_name":first_name, "birth_date":birth_date, "hire_date":hire_date}  # dict
+
+    def _leer_fecha(self, texto: str) -> date:
+        partes = texto.split("-")
+        if len(partes) != 3 or len(partes[0]) != 4 or len(partes[1]) != 2 or len(partes[2]) != 2:
+            raise ValueError("La fecha debe tener el formato YYYY-MM-DD")
+        if not (partes[0].isdigit() and partes[1].isdigit() and partes[2].isdigit()):
+            raise ValueError("La fecha debe tener el formato YYYY-MM-DD")
+        try:
+            return datetime.strptime(texto, "%Y-%m-%d").date()
+        except ValueError as error:
+            raise ValueError("La fecha debe tener el formato YYYY-MM-DD") from error
+
     #3
     def update(self, employee:Employee) -> Employee:
         print("Dejar en blanco para no cambiar")
@@ -51,19 +63,8 @@ class EmployeeView(BaseView):
         last_name = new_last_name or employee.last_name
         first_name = new_first_name or employee.first_name
 
-        try:
-            birth_date = (
-                datetime.strptime(new_birth_date, "%Y-%m-%d").date()
-                if new_birth_date
-                else employee.birth_date
-            )
-            hire_date = (
-                datetime.strptime(new_hire_date, "%Y-%m-%d").date()
-                if new_hire_date
-                else employee.hire_date
-            )
-        except ValueError as error:
-            raise ValueError("Las fechas deben tener el formato YYYY-MM-DD") from error
+        birth_date = self._leer_fecha(new_birth_date) if new_birth_date else employee.birth_date
+        hire_date = self._leer_fecha(new_hire_date) if new_hire_date else employee.hire_date
 
         return Employee(
             employee.employeeID,

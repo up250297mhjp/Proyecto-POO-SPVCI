@@ -16,7 +16,7 @@ def menu_principal() -> None:
     while True:
         try:
             option = view.ask_option()
-        except EOFError:
+        except (EOFError, KeyboardInterrupt):
             print("\nEntrada cancelada. Saliendo del sistema...")
             break
         try:
@@ -41,7 +41,7 @@ def menu_principal() -> None:
                 break
             else:
                 view.show_error("Opción no válida")
-        except EOFError:
+        except (EOFError, KeyboardInterrupt):
             print("\nEntrada cancelada.")
         except mysql.connector.IntegrityError:
             view.show_error("No se puede: el registro está relacionado con otros.")

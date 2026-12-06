@@ -55,7 +55,11 @@ class EmployeeController(BaseController):
         employee = self._find_employee()
         if employee:
             self.view.show(employee)
-            updated_employee = self.view.update(employee)
+            try:
+                updated_employee = self.view.update(employee)
+            except ValueError as error:
+                self.view.show_error(str(error))
+                return
             print("-->", updated_employee)
             self.repository.update(updated_employee)
             self.view.show_message(f"Empleado ID: {updated_employee.employeeID} Modificado")
