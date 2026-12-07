@@ -1,0 +1,116 @@
+import os
+import sys
+
+#'''
+from pathlib import Path
+# Add the project root so this file can also be run directly.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.config import get_db_config
+from src.repositories.database import Database
+#'''
+
+from src.models.employee import Employee
+from src.repositories.employee_repository import EmployeeRepository
+from src.views.employee_view import EmployeeView
+from src.controllers.base_controller import BaseController
+
+#class EmployeeController:
+class EmployeeController(BaseController):
+    def __init__(self, repository: EmployeeRepository, view: EmployeeView) -> None:
+        #super().__init__(repository, view)
+        self.repository = repository
+        self.view = view
+        #'''
+        self.actions = {
+            "1": self.insert,
+            "2": self.delete,
+            "3": self.update,
+            "4": self.show,
+            "5": self.list_all,
+            "6": self.pdContratados,
+        }
+        #'''
+
+    def insert(self) -> None: #1
+        try:
+            employee = self.view.insert()
+            if not isinstance(employee, Employee):
+                employee = Employee(**employee)
+        except ValueError as error:  # el modelo rechazó los datos
+            self.view.show_error(str(error))
+            return        
+        new_id = self.repository.insert(employee)
+        self.view.show_message(f"Empleado con ID {new_id}: dado de Alta")
+
+    def delete(self) -> None: #2
+        employee = self._find_employee()
+        if employee:
+            opcion = input("¿Deseas Eliminarlo? (s/n): ").strip().lower()
+            if opcion == "s" or opcion == "si":
+                self.repository.delete(employee.employeeID)
+                self.view.show_message(f"Empleado ID: {employee.employeeID} dado de baja")
+
+    def update(self) -> None: #3
+        employee = self._find_employee()
+        if employee:
+            self.view.show(employee)
+            try:
+                updated_employee = self.view.update(employee)
+            except ValueError as error:
+                self.view.show_error(str(error))
+                return
+            print("-->", updated_employee)
+            self.repository.update(updated_employee)
+            self.view.show_message(f"Empleado ID: {updated_employee.employeeID} Modificado")
+        else:
+            return
+
+    def show(self) -> None: #4
+        employee = self._find_employee()
+        if employee:
+            self.view.show(employee)
+
+
+    def list_all(self) -> None: #5
+        lista = self.repository.list_all()        
+        self.view.list_all(lista)
+
+    def pdContratados(self) -> None: #6
+        self.view.show_message("Empleados Contratados")
+        edad = input("Ingrese la Edad: ")
+        df = self.repository.pdContratados(edad)
+        print(f"Contratados menores a {edad} años")
+        print(df)
+
+    def _find_employee(self) -> Employee | None:
+        """Pide un ID y busca al empleado. Si no existe, avisa y devuelve None."""
+        id = input("Ingrese el ID: ")
+        try:
+            int(id)
+        except ValueError:
+            self.view.show_error("El ID debe ser un número entero")
+            return None
+        employee = self.repository.show(id)
+        if employee is None:
+            self.view.show_error(f"El empleado {id} no existe")
+        return employee
+
+
+#'''        
+def main():
+    db = Database(get_db_config())
+    repository = EmployeeRepository(db)
+    view = EmployeeView()
+    controller = EmployeeController(repository, view)
+
+    #controller.show()
+    controller.list_all()
+    #controller.pdContratados()
+
+if __name__ == "__main__":
+    os.system("cls" if os.name == "nt" else "clear")
+    main()
+    print("\n. . . H e c h o")
+
+#'''
